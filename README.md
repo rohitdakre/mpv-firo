@@ -9,15 +9,29 @@ This repository tracks **only your mpv configuration, scripts, keybindings, and 
 - `portable_config/scripts/` & `portable_config/script-opts/` — `uosc`, `thumbfast`, `quality-menu`, `recent_files.lua`, `z_rmb_context_menu.lua`
 - `portable_config/fonts/` — `uosc` icon and texture fonts
 
-## Upgrading mpv
-1. Download the new portable mpv build.
-2. Either extract the new files (`mpv.exe`, `mpv.com`, `vulkan-1.dll`, etc.) directly into this folder (overwriting the old binaries), **or** copy `portable_config/` into the new mpv folder.
-3. Run `git status` — your config repo stays clean.
+## Automated Upgrades
+Use `upgrade.ps1` to upgrade from official GitHub releases without touching `portable_config/`:
 
-## Updating `yt-dlp.exe`
-Run `.\yt-dlp.exe -U` in this directory, or replace `yt-dlp.exe` with a newer release.
+```powershell
+# Check current vs latest official versions (dry run)
+.\upgrade.ps1 -CheckOnly
 
-## Installing / Upgrading Shaders
-1. Place `.glsl` shader files (such as Anime4K) into `portable_config/shaders/` (git-ignored).
-2. Reference them in `mpv.conf` or `input.conf` using `~~/shaders/<shader-name>.glsl`.
-3. To upgrade shaders later, replace the `.glsl` files in `portable_config/shaders/` without cluttering git history.
+# Upgrade everything (mpv + yt-dlp + Anime4K shaders)
+.\upgrade.ps1
+
+# Upgrade a single component
+.\upgrade.ps1 -Target mpv
+.\upgrade.ps1 -Target ytdlp
+.\upgrade.ps1 -Target shaders
+
+# Roll back to the previous release (automatic backup saved before each upgrade)
+.\upgrade.ps1 -Rollback
+.\upgrade.ps1 -Target mpv -Rollback
+```
+
+### Architecture
+- `upgrade.ps1` — single entry point (`-Target all|mpv|ytdlp|shaders`, `-CheckOnly`, `-Force`, `-Rollback`, `-Variant x86_64-v3|x86_64`)
+- `tools/common.ps1` — shared GitHub API, download, SHA-256 verification, extraction, and running-process checks
+- `tools/upgrade-mpv.ps1` — official `zhongfly/mpv-winbuild` (linked from `mpv.io`)
+- `tools/upgrade-ytdlp.ps1` — official `yt-dlp/yt-dlp` (with `SHA2-256SUMS` verification)
+- `tools/upgrade-shaders.ps1` — official `bloc97/Anime4K` into `portable_config/shaders/`
