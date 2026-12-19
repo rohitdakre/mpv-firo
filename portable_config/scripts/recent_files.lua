@@ -1,5 +1,6 @@
 -- recent_files.lua
 -- Tracks the last 10 played files and shows them in a persistent OSD overlay.
+-- Auto-loads the last played video when mpv starts idle (no file argument).
 -- Keybinding: Ctrl+R  →  toggle recent-files menu
 -- History stored in: portable_config/recent_files.json
 
@@ -7,8 +8,9 @@ local utils = require "mp.utils"
 local msg   = require "mp.msg"
 
 -- ── Config ─────────────────────────────────────────────────────────────────────
-local MAX_ENTRIES = 10
-local MENU_KEY    = "ctrl+r"
+local MAX_ENTRIES      = 10
+local MENU_KEY         = "ctrl+r"
+local AUTO_RESUME_LAST = true   -- auto-open the most recent video on idle startup
 -- ───────────────────────────────────────────────────────────────────────────────
 
 -- Resolve history file path (same folder as mpv.conf)
@@ -60,8 +62,20 @@ end
 -- ── History management ───────────────────────────────────────────────────────────
 local history = load_history()
 
+local function is_url(path)
+    return path:match("^%a[%w+.-]*://") ~= nil
+end
+
+local function is_playable_entry(path)
+    if not path or path == "" then return false end
+    if path:match("^av://") then return false end
+    if is_url(path) then return true end
+    local info = utils.file_info(path)
+    return info ~= nil and info.is_file == true
+end
+
 local function add_to_history(path)
-    if not path or path == "" then return end
+    if not path or path == "" or path:match("^av://") then return end
     for i = #history, 1, -1 do
         if history[i] == path then table.remove(history, i) end
     end
@@ -74,6 +88,36 @@ mp.register_event("file-loaded", function()
     local path = mp.get_property("path")
     add_to_history(path)
 end)
+
+-- ── Auto-resume last video on idle startup ──────────────────────────────────────
+if AUTO_RESUME_LAST then
+    local startup_checked = false
+    local function try_auto_resume()
+        if startup_checked then return end
+        startup_checked = true
+        -- Only auto-open when mpv was launched with no file/playlist argument
+        if not mp.get_property_native("idle-active") then return end
+        if mp.get_property_number("playlist-count", 0) > 0 then return end
+        if mp.get_property("path") ~= nil then return end
+
+        for _, path in ipairs(history) do
+            if is_playable_entry(path) then
+                msg.info("recent_files: auto-resuming last video: " .. path)
+                mp.commandv("loadfile", path, "replace")
+                return
+            end
+        end
+        msg.info("recent_files: no accessible recent video to auto-resume")
+    end
+
+    -- Cancel auto-resume immediately if a file starts loading from CLI/drop
+    mp.register_event("start-file", function()
+        startup_checked = true
+    end)
+
+    -- Wait briefly for mpv to finish parsing CLI/playlist startup state
+    mp.add_timeout(0.15, try_auto_resume)
+end
 
 -- ── OSD overlay (persistent — not affected by osd-duration) ──────────────────────
 local overlay     = mp.create_osd_overlay("ass-events")

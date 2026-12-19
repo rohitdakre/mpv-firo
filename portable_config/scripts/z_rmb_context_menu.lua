@@ -1,8 +1,6 @@
--- Right-click menu: OSC re-enables its forced "input" section when the bar shows,
--- which normally steals MBTN_RIGHT. Re-push our forced section so RMB keeps working.
--- Opens OSD menu from menu.conf (load-context-menu=yes), else select/menu.
-
-local RMB_SECTION = "input_forced_z_rmb_context_menu"
+-- Right-click menu: opens OSD menu from menu.conf (load-context-menu=yes), else select/menu.
+-- Uses a normal (non-forced) binding so uosc elements that handle secondary_click
+-- (e.g. Volume right-click mute) keep priority while hovered.
 
 local function menu_has_items()
     local md = mp.get_property_native("menu-data")
@@ -26,19 +24,7 @@ local function on_rmb(e)
     end
 end
 
-mp.add_forced_key_binding("MBTN_RIGHT", "z-rmb-context-menu", on_rmb, {
+mp.add_key_binding("MBTN_RIGHT", "z-rmb-context-menu", on_rmb, {
     complex = true,
     repeatable = false,
 })
-
--- OSC re-enables its forced "input" when the bar appears; refresh ours periodically
--- so MBTN_RIGHT is not stuck on a dead OSC handler (cheap: enable-section is idempotent).
-mp.add_periodic_timer(0.2, function()
-    pcall(function()
-        mp.command_native({
-            "enable-section",
-            RMB_SECTION,
-            "allow-hide-cursor+allow-vo-dragging",
-        })
-    end)
-end)
