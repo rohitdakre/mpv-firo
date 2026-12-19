@@ -35,3 +35,9 @@ Use `upgrade.ps1` to upgrade from official GitHub releases without touching `por
 - `tools/upgrade-mpv.ps1` — official `zhongfly/mpv-winbuild` (linked from `mpv.io`)
 - `tools/upgrade-ytdlp.ps1` — official `yt-dlp/yt-dlp` (with `SHA2-256SUMS` verification)
 - `tools/upgrade-shaders.ps1` — official `bloc97/Anime4K` into `portable_config/shaders/`
+
+## Logs (git-ignored)
+All runtime and upgrade logs are stored in `logs/`:
+- `logs/mpv.log` — full log of the latest mpv session (`log-file` in `mpv.conf`)
+- `logs/mpv-errors.log` — persistent timestamped warnings/errors across mpv sessions (`error_logger.lua`, auto-rotates at 2 MB)
+- `logs/upgrade.log` — timestamped upgrade/rollback activity and error stack traces (`upgrade.ps1`, auto-rotates at 2 MB)

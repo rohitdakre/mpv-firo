@@ -4,6 +4,34 @@ function Get-RepoRoot {
     return (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 }
 
+function Get-LogsDir {
+    $dir = Join-Path (Get-RepoRoot) 'logs'
+    if (-not (Test-Path $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    }
+    return $dir
+}
+
+function Write-UpgradeLog {
+    param(
+        [Parameter(Mandatory)][string]$Level,
+        [Parameter(Mandatory)][string]$Message
+    )
+    try {
+        $logFile = Join-Path (Get-LogsDir) 'upgrade.log'
+        $maxBytes = 2MB
+        if ((Test-Path $logFile) -and ((Get-Item $logFile).Length -ge $maxBytes)) {
+            $backup = "$logFile.1"
+            if (Test-Path $backup) { Remove-Item $backup -Force }
+            Move-Item $logFile $backup -Force
+        }
+        $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+        Add-Content -Path $logFile -Value "[$ts] [$Level] $Message" -Encoding UTF8
+    } catch {
+        # Never break upgrades if logging itself fails
+    }
+}
+
 function Write-Status {
     param(
         [Parameter(Mandatory)][ValidateSet('INFO', 'OK', 'SKIP', 'WARN', 'ERR')][string]$Level,
@@ -17,6 +45,7 @@ function Write-Status {
         ERR  = 'Red'
     }
     Write-Host "[$Level] $Message" -ForegroundColor $colors[$Level]
+    Write-UpgradeLog -Level $Level -Message $Message
 }
 
 function Get-GitHubLatestRelease {

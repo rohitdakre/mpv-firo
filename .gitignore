@@ -12,8 +12,9 @@ portable_config/shaders_bkp/
 # Runtime cache, watch history, logs & backup copies
 cache/
 watch_later/
+logs/
+*.log
 portable_config/recent_files.json
-portable_config/*.log
 portable_config/*Copy*
 tools/.versions.json
 tools/.tmp/
