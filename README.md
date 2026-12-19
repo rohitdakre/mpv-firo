@@ -6,11 +6,17 @@ This repository tracks **only your mpv configuration, scripts, keybindings, and 
 - `portable_config/mpv.conf` — video (`vo=gpu-next`, `hwdec=auto-safe`), audio, subtitle, screenshot, and UI settings
 - `portable_config/input.conf` — keyboard and mouse bindings (`Ctrl+R` Recent Files, `F` / `Alt+F` / `Ctrl+Shift+R` quality-menu)
 - `portable_config/menu.conf` — native Windows right-click context menu
-- `portable_config/scripts/` & `portable_config/script-opts/` — `uosc`, `thumbfast`, `quality-menu`, `recent_files.lua`, `z_rmb_context_menu.lua`
+- `portable_config/scripts/` & `portable_config/script-opts/` — `uosc`, `thumbfast`, `quality-menu`, `recent_files.lua`, `z_rmb_context_menu.lua`, `app_updater.lua`, `anime4k_toggle.lua`, `error_logger.lua`
 - `portable_config/fonts/` — `uosc` icon and texture fonts
 
+## Anime4K Shaders
+- **Control bar toggle**: Click the sparkle (`✨`) button on the `uosc` bottom bar to toggle Anime4K shaders ON/OFF without interrupting playback.
+- **Preset modes**: Right-click → **Video → Anime4K shaders** to switch between **Off**, **Mode A/B/C (HQ)**, and **Mode A/B/C (Fast)**. The control bar button toggles between Off and your last selected preset (default: `Mode A (HQ)`).
+
 ## Automated Upgrades
-Use `upgrade.ps1` to upgrade from official GitHub releases without touching `portable_config/`:
+On startup, `app_updater.lua` checks for updates asynchronously in the background without pausing playback. If an update is available, a soft notification appears in the top-right corner with an **Update Now** button (you can also trigger a check manually via right-click → **Tools → Check for updates**).
+
+You can also run `upgrade.ps1` directly from PowerShell to upgrade from official GitHub releases without touching `portable_config/`:
 
 ```powershell
 # Check current vs latest official versions (dry run)
