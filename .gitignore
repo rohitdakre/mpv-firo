@@ -1,2 +1,17 @@
+# mpv & external binaries (upgrade independently of config)
+/*.exe
+/*.com
+/*.dll
+/*.bat
+
+# Shaders (install/upgrade separately in portable_config/shaders/)
+portable_config/shaders/
+portable_config/shaders_bkp/
+*.glsl
+
+# Runtime cache, watch history, logs & backup copies
 cache/
 watch_later/
+portable_config/recent_files.json
+portable_config/*.log
+portable_config/*Copy*
