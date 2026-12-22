@@ -7,14 +7,14 @@
     .\upgrade.ps1 -CheckOnly
     .\upgrade.ps1
     .\upgrade.ps1 -Target ytdlp
-    .\upgrade.ps1 -Target mpv -Variant x86_64-v3 -Force
+    .\upgrade.ps1 -Target mpv -Variant full -Force
     .\upgrade.ps1 -Rollback
     .\upgrade.ps1 -Target mpv -Rollback
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('all', 'mpv', 'ytdlp', 'shaders')][string]$Target = 'all',
-    [ValidateSet('x86_64-v3', 'x86_64')][string]$Variant = 'x86_64-v3',
+    [ValidateSet('full', 'msvc')][string]$Variant = 'full',
     [switch]$CheckOnly,
     [switch]$Force,
     [switch]$Rollback

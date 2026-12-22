@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('x86_64-v3', 'x86_64')][string]$Variant = 'x86_64-v3',
+    [ValidateSet('full', 'msvc')][string]$Variant = 'full',
     [switch]$CheckOnly,
     [switch]$Force,
     [switch]$Rollback
@@ -17,8 +17,8 @@ if ($Rollback) {
 $root = Get-RepoRoot
 $mpvExe = Join-Path $root 'mpv.exe'
 
-Write-Status INFO 'Checking official zhongfly/mpv-winbuild release (mpv.io Windows builds)...'
-$release = Get-GitHubLatestRelease -Repo 'zhongfly/mpv-winbuild'
+Write-Status INFO 'Checking official mpv-player/mpv release...'
+$release = Get-GitHubLatestRelease -Repo 'mpv-player/mpv'
 $latestTag = $release.tag_name
 
 $manifest = Read-UpgradeManifest
@@ -40,10 +40,10 @@ if ($CheckOnly) { return }
 
 Assert-NoRunningMpv
 
-$pattern = if ($Variant -eq 'x86_64-v3') {
-    '^mpv-x86_64-v3-\d.*\.7z$'
+$pattern = if ($Variant -eq 'full') {
+    '^mpv-v.+-x86_64-w64-mingw32-full\.zip$'
 } else {
-    '^mpv-x86_64-\d.*\.7z$'
+    '^mpv-v.+-x86_64-pc-windows-msvc\.zip$'
 }
 $asset = $release.assets | Where-Object { $_.name -match $pattern } | Select-Object -First 1
 if (-not $asset) {
