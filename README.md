@@ -2,6 +2,36 @@
 
 This repository tracks **only your mpv configuration, scripts, keybindings, and UI setup** (`portable_config/`). Binaries (`mpv.exe`, `yt-dlp.exe`, `vulkan-1.dll`), external shaders (`.glsl`), and runtime files (`cache/`, `watch_later/`, `recent_files.json`, logs) are excluded via `.gitignore` so you can upgrade mpv and shaders independently.
 
+## Getting Started
+
+### Prerequisites
+- Windows 10/11 (64-bit) with PowerShell 5.1+
+- [Git](https://git-scm.com/)
+- `7z` ([7-Zip](https://www.7-zip.org/)) or Windows built-in `tar` (for extracting `.7z` mpv releases)
+
+### Setup
+1. **Clone the repository:**
+   ```powershell
+   git clone https://github.com/rohitdakre/mpv-firo.git
+   cd mpv-firo
+   ```
+
+2. **Download `mpv`, `yt-dlp`, and Anime4K shaders:**
+   ```powershell
+   # Allow running local scripts for this PowerShell session (if restricted)
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+   # Fetch the latest official builds and shaders
+   .\upgrade.ps1
+   ```
+   > **Note:** `upgrade.ps1` defaults to the `x86_64-v3` build of `mpv` (CPUs with AVX2). On older CPUs, run `.\upgrade.ps1 -Variant x86_64`.
+
+3. **Launch the player:**
+   ```powershell
+   .\mpv.exe
+   ```
+   *(Optional)* Run `mpv-register.bat` as Administrator (bundled with the `mpv` release) if you want Windows file associations and "Open with mpv" integration.
+
 ## Tracked Files
 - `portable_config/mpv.conf` — video (`vo=gpu-next`, `hwdec=auto-safe`), audio, subtitle, screenshot, and UI settings
 - `portable_config/input.conf` — keyboard and mouse bindings (`Ctrl+R` Recent Files, `F` / `Alt+F` / `Ctrl+Shift+R` quality-menu)
