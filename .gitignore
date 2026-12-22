@@ -3,6 +3,7 @@
 /*.com
 /*.dll
 /*.bat
+/yt-dlp
 
 # Shaders (install/upgrade separately in portable_config/shaders/)
 portable_config/shaders/

@@ -1,0 +1,46 @@
+# Maintainer: Rohit Dakre <rohitdakre@users.noreply.github.com>
+pkgname=mpv-firo-git
+pkgver=r21.8ff617c
+pkgrel=1
+pkgdesc='MPC-HC-style mpv configuration with uosc, thumbfast, quality-menu, and Anime4K support'
+arch=('x86_64')
+url='https://github.com/rohitdakre/mpv-firo'
+license=('GPL-2.0-or-later')
+depends=('mpv' 'bash')
+makedepends=('git')
+optdepends=(
+  'yt-dlp: streaming and YouTube quality selector (extra/yt-dlp)'
+  'anime4k-git: system-wide Anime4K GLSL shaders (AUR)'
+  'wl-clipboard: clipboard support on Wayland'
+  'xclip: clipboard support on X11'
+  'trash-cli: move deleted files to trash from uosc'
+  'noto-fonts: clean sans-serif fallback font for subtitles and OSD'
+)
+provides=('mpv-firo')
+conflicts=('mpv-firo')
+options=('!strip')
+# Drop '#branch=feature/linux-support' once merged into main.
+source=("$pkgname::git+$url.git#branch=feature/linux-support")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/$pkgname"
+  printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+  cd "$srcdir/$pkgname"
+
+  install -d "$pkgdir/usr/share/mpv-firo"
+  cp -a portable_config "$pkgdir/usr/share/mpv-firo/portable_config"
+
+  # Keep only Linux uosc helper binary in the Arch package.
+  rm -f \
+    "$pkgdir/usr/share/mpv-firo/portable_config/scripts/uosc/bin/ziggy-windows.exe" \
+    "$pkgdir/usr/share/mpv-firo/portable_config/scripts/uosc/bin/ziggy-darwin"
+  chmod 0755 "$pkgdir/usr/share/mpv-firo/portable_config/scripts/uosc/bin/ziggy-linux"
+
+  install -Dm0755 packaging/arch/mpv-firo-launcher "$pkgdir/usr/bin/mpv-firo"
+  install -Dm0644 packaging/arch/mpv-firo.desktop "$pkgdir/usr/share/applications/mpv-firo.desktop"
+  install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

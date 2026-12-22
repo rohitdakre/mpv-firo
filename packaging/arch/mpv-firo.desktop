@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=mpv (firo)
+GenericName=Media Player
+Comment=Configured mpv with uosc, thumbfast, quality-menu, and Anime4K
+Exec=mpv-firo %U
+Icon=mpv
+Terminal=false
+Categories=AudioVideo;Audio;Video;Player;TV;
+MimeType=video/mp4;video/x-matroska;video/webm;video/avi;video/x-msvideo;video/mpeg;video/quicktime;video/x-flv;video/x-ogm+ogg;audio/mpeg;audio/flac;audio/ogg;audio/opus;audio/wav;audio/mp4;audio/x-matroska;application/x-mpegurl;
+StartupWMClass=mpv

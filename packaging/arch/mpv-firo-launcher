@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# System-packaged Arch Linux launcher for mpv-firo (/usr/bin/mpv-firo).
+# Links immutable package files from /usr/share/mpv-firo/portable_config/ into a
+# writable per-user directory so recent_files.json and logs/ remain writable
+# without overwriting any user-customized files.
+
+set -euo pipefail
+
+SYSTEM_CONFIG="/usr/share/mpv-firo/portable_config"
+USER_BASE="${XDG_CONFIG_HOME:-$HOME/.config}/mpv-firo"
+USER_CONFIG="$USER_BASE/portable_config"
+
+mkdir -p "$USER_CONFIG" "$USER_BASE/logs"
+
+for item in input.conf menu.conf mpv.conf fonts script-opts scripts; do
+    src="$SYSTEM_CONFIG/$item"
+    dst="$USER_CONFIG/$item"
+    [[ -e "$src" ]] || continue
+    if [[ ! -e "$dst" && ! -L "$dst" ]]; then
+        ln -s "$src" "$dst"
+    elif [[ -L "$dst" ]]; then
+        current_target="$(readlink "$dst")"
+        if [[ "$current_target" == "$SYSTEM_CONFIG/"* && "$current_target" != "$src" ]]; then
+            ln -sfn "$src" "$dst"
+        fi
+    fi
+done
+
+exec mpv --config-dir="$USER_CONFIG" "$@"

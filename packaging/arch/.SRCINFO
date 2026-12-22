@@ -1,0 +1,23 @@
+pkgbase = mpv-firo-git
+	pkgdesc = MPC-HC-style mpv configuration with uosc, thumbfast, quality-menu, and Anime4K support
+	pkgver = r21.8ff617c
+	pkgrel = 1
+	url = https://github.com/rohitdakre/mpv-firo
+	arch = x86_64
+	license = GPL-2.0-or-later
+	makedepends = git
+	depends = mpv
+	depends = bash
+	optdepends = yt-dlp: streaming and YouTube quality selector (extra/yt-dlp)
+	optdepends = anime4k-git: system-wide Anime4K GLSL shaders (AUR)
+	optdepends = wl-clipboard: clipboard support on Wayland
+	optdepends = xclip: clipboard support on X11
+	optdepends = trash-cli: move deleted files to trash from uosc
+	optdepends = noto-fonts: clean sans-serif fallback font for subtitles and OSD
+	provides = mpv-firo
+	conflicts = mpv-firo
+	options = !strip
+	source = mpv-firo-git::git+https://github.com/rohitdakre/mpv-firo.git#branch=feature/linux-support
+	sha256sums = SKIP
+
+pkgname = mpv-firo-git

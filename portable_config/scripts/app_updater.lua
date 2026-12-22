@@ -1,5 +1,6 @@
 -- app_updater.lua
--- Soft in-player update checker and updater backed by <project_root>/upgrade.ps1.
+-- Soft in-player update checker and updater backed by <project_root>/upgrade.ps1 (Windows)
+-- or <project_root>/upgrade.sh (Linux/Unix).
 -- Checks for updates asynchronously on startup without pausing or blocking playback.
 -- Shows a non-intrusive top-right corner notification with clickable Update / Dismiss buttons.
 
@@ -10,8 +11,11 @@ local STARTUP_DELAY_SEC  = 2.5
 local AUTO_DISMISS_SEC   = 20.0
 local STATUS_DISMISS_SEC = 5.0
 
+local is_windows = (mp.get_property_native("platform") == "windows")
+    or (package.config:sub(1, 1) == "\\")
 local root_dir = mp.command_native({ "expand-path", "~~/.." })
 local upgrade_ps1 = utils.join_path(root_dir, "upgrade.ps1")
+local upgrade_sh = utils.join_path(root_dir, "upgrade.sh")
 local mpv_exe = utils.join_path(root_dir, "mpv.exe")
 
 local overlay = mp.create_osd_overlay("ass-events")
@@ -300,6 +304,10 @@ local function parse_check_output(stdout)
 end
 
 local function launch_detached_mpv_upgrade()
+    if not is_windows then
+        msg.warn("app_updater: automatic mpv binary upgrade is only supported on Windows; use your Linux package manager.")
+        return
+    end
     local pid = mp.get_property_number("pid", 0)
     local current_path = mp.get_property("path")
     local reopen_arg = ""
@@ -352,15 +360,21 @@ local function run_in_place_upgrades(targets)
 
         local t = targets[idx]
         idx = idx + 1
+        local args
+        if is_windows then
+            args = {
+                "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                "-File", upgrade_ps1, "-Target", t
+            }
+        else
+            args = { "bash", upgrade_sh, "--target", t }
+        end
         mp.command_native_async({
             name = "subprocess",
             playback_only = false,
             capture_stdout = true,
             capture_stderr = true,
-            args = {
-                "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                "-File", upgrade_ps1, "-Target", t
-            },
+            args = args,
         }, function(success, result, err)
             if not success or (result and result.status ~= 0) then
                 state.updating = false
@@ -404,8 +418,9 @@ end
 
 local function check_for_updates(manual)
     if state.checking or state.updating then return end
-    if not utils.file_info(upgrade_ps1) then
-        msg.verbose("app_updater: upgrade.ps1 not found at " .. upgrade_ps1)
+    local script_path = is_windows and upgrade_ps1 or upgrade_sh
+    if not utils.file_info(script_path) then
+        msg.verbose("app_updater: upgrade script not found at " .. script_path)
         return
     end
 
@@ -418,15 +433,22 @@ local function check_for_updates(manual)
         render()
     end
 
+    local args
+    if is_windows then
+        args = {
+            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-File", upgrade_ps1, "-CheckOnly"
+        }
+    else
+        args = { "bash", upgrade_sh, "--check-only" }
+    end
+
     mp.command_native_async({
         name = "subprocess",
         playback_only = false,
         capture_stdout = true,
         capture_stderr = true,
-        args = {
-            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-            "-File", upgrade_ps1, "-CheckOnly"
-        },
+        args = args,
     }, function(success, result, err)
         state.checking = false
         if not success or not result or result.status ~= 0 then

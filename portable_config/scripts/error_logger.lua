@@ -16,7 +16,8 @@ local function ensure_log_dir()
     if package.config:sub(1, 1) == "\\" then
         os.execute('mkdir "' .. log_dir:gsub('"', '') .. '" >nul 2>&1')
     else
-        os.execute('mkdir -p "' .. log_dir:gsub('"', '') .. '" >/dev/null 2>&1')
+        local quoted = "'" .. log_dir:gsub("'", "'\\''") .. "'"
+        os.execute("mkdir -p " .. quoted .. " >/dev/null 2>&1")
     end
     local after = utils.file_info(log_dir)
     return after ~= nil and after.is_dir == true

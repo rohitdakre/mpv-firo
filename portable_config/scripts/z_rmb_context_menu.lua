@@ -20,7 +20,14 @@ local function on_rmb(e)
     if mp.get_property_native("load-context-menu") and menu_has_items() then
         mp.command_native({ "script-message-to", "context_menu", "open" })
     else
-        mp.command("script-binding select/menu")
+        local bindings = mp.get_property_native("input-bindings") or {}
+        for _, b in ipairs(bindings) do
+            if b.cmd == "script-binding select/menu" then
+                mp.command("script-binding select/menu")
+                return
+            end
+        end
+        mp.command("script-binding uosc/menu")
     end
 end
 
