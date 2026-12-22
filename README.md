@@ -7,7 +7,6 @@ This repository tracks **only your mpv configuration, scripts, keybindings, and 
 ### Prerequisites
 - Windows 10/11 (64-bit) with PowerShell 5.1+
 - [Git](https://git-scm.com/)
-- `7z` ([7-Zip](https://www.7-zip.org/)) or Windows built-in `tar` (for extracting `.7z` mpv releases)
 
 ### Setup
 1. **Clone the repository:**
@@ -24,7 +23,7 @@ This repository tracks **only your mpv configuration, scripts, keybindings, and 
    # Fetch the latest official builds and shaders
    .\upgrade.ps1
    ```
-   > **Note:** `upgrade.ps1` defaults to the `x86_64-v3` build of `mpv` (CPUs with AVX2). On older CPUs, run `.\upgrade.ps1 -Variant x86_64`.
+   > **Note:** `upgrade.ps1` defaults to the `full` (`x86_64-w64-mingw32-full`) build of `mpv`. You can pass `-Variant msvc` for the smaller Clang/Windows SDK build.
 
 3. **Launch the player:**
    ```powershell
@@ -66,9 +65,9 @@ You can also run `upgrade.ps1` directly from PowerShell to upgrade from official
 ```
 
 ### Architecture
-- `upgrade.ps1` — single entry point (`-Target all|mpv|ytdlp|shaders`, `-CheckOnly`, `-Force`, `-Rollback`, `-Variant x86_64-v3|x86_64`)
+- `upgrade.ps1` — single entry point (`-Target all|mpv|ytdlp|shaders`, `-CheckOnly`, `-Force`, `-Rollback`, `-Variant full|msvc`)
 - `tools/common.ps1` — shared GitHub API, download, SHA-256 verification, extraction, and running-process checks
-- `tools/upgrade-mpv.ps1` — official `zhongfly/mpv-winbuild` (linked from `mpv.io`)
+- `tools/upgrade-mpv.ps1` — official `mpv-player/mpv` Windows releases
 - `tools/upgrade-ytdlp.ps1` — official `yt-dlp/yt-dlp` (with `SHA2-256SUMS` verification)
 - `tools/upgrade-shaders.ps1` — official `bloc97/Anime4K` into `portable_config/shaders/`
 

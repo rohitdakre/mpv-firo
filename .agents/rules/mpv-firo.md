@@ -22,7 +22,7 @@ description: Project architecture, mpv configuration conventions, upgrade/rollba
 
 ## 3. Upgrade & Rollback Architecture (`upgrade.ps1`, `tools/`)
 - Keep `upgrade.ps1` as the single entry point delegating to modular per-component scripts (`tools/upgrade-mpv.ps1`, `tools/upgrade-ytdlp.ps1`, `tools/upgrade-shaders.ps1`) with shared helpers in `tools/common.ps1` (no duplicated download, extraction, logging, or backup logic).
-- **Official releases only**: `zhongfly/mpv-winbuild` (`mpv.io`), `yt-dlp/yt-dlp` (with `SHA2-256SUMS` verification), and `bloc97/Anime4K`.
+- **Official releases only**: `mpv-player/mpv`, `yt-dlp/yt-dlp` (with `SHA2-256SUMS` verification), and `bloc97/Anime4K`.
 - **Safety & speed**: Always run `Assert-NoRunningMpv` before modifying `mpv.exe`/DLLs, call `Backup-TargetFiles` before overwriting files so `-Rollback` works cleanly, and download via `curl.exe` / `WebClient` (avoid slow PowerShell 5.1 `Invoke-WebRequest` buffering).
 
 ## 4. Logging & Verification
